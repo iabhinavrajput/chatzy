@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "82220863329",
+    "project_id": "chatzy-c6e36",
+    "storage_bucket": "chatzy-c6e36.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:82220863329:android:620ec0eae9c2fbba677f20",
+        "android_client_info": {
+          "package_name": "com.webiots.chatzy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwhrnSgDyGTPbXIS8DtiU5e7gW53M7KuA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
