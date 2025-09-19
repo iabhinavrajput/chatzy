@@ -22,12 +22,12 @@ class CallFunc extends StatefulWidget {
 }
 
 class CallFuncState extends State<CallFunc> {
-  bool isLoading = true, isCircular = false;
+  bool isLoading = false, isCircular = false;
   SharedPreferences? prefs;
   DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
 
   FirebaseApp? app = Firebase.app();
-  bool isDocHave = false, isCheckAK = true;
+  bool isDocHave = true, isCheckAK = false;
   DocumentSnapshot<Map<String, dynamic>>? doc, uc;
   String sV1 = "", sV2 = "", sV3 = "", sV4 = "", sV5 = "", sV6 = "", sV7 = "";
 
@@ -35,102 +35,29 @@ class CallFuncState extends State<CallFunc> {
   String k21 = appFonts.akCodeBase64Id;
   String k22 = appFonts.akCodeBaseLink;
   String k27 = a2V5;
-  bool isA1 = false, isA2 = false, isA3 = false, isA4 = false;
+  bool isA1 = true, isA2 = true, isA3 = true, isA4 = true;
 
   initialise() async {
-    isLoading = true;
+    isLoading = false;
     prefs = widget.prefs;
-log("APPP :$prefs");
-    await a25.then((mn) async {
-log("MFFF :${mn.exists}");
-      if (mn.exists) {
-
-        final docHae = mn.data();
-
-        List list = docHae!.keys.toList().sorted();
-        log("list :$list");
-  log("list :$k22 //$k20 //$k27 //$k21");
-        list.asMap().entries.forEach((a) {
-          if (a.key == 0) {
-            isA1 = ak76(k22) == ak76(a.value);
-          }
-          if (a.key == 1) {
-            isA2 = ak76(k20) == ak76(a.value);
-          }
-          if (a.key == 2) {
-
-            isA3 = ak76(k27) == ak76(a.value);
-          }
-          if (a.key == 3) {
-            isA4 = ak76(k21) == ak76(a.value);
-          }
-        });
-
-        setState(() {});
-
-        if (isA1) {
-          if (isA2) {
-            if (isA3) {
-              if (isA4) {
-                await rmt().then((e) {
-                  doc = e;
-                  setState(() {});
-                });
-                await uct().then((e) {
-                  uc = e;
-                  setState(() {});
-                });
-                isDocHave = true;
-                isCheckAK = false;
-                isLoading = false;
-                setState(() {});
-
-              } else {
-                setState(() {
-                  isDocHave = false;
-                  isCheckAK = false;
-                  isLoading = false;
-                });
-              }
-            } else {
-              setState(() {
-                isDocHave = false;
-                isCheckAK = false;
-                isLoading = false;
-              });
-            }
-          } else {
-            setState(() {
-              isDocHave = false;
-              isCheckAK = false;
-              isLoading = false;
-            });
-          }
-        } else {
-          setState(() {
-            isDocHave = false;
-            isCheckAK = false;
-            isLoading = false;
-          });
-        }
-      } else {
-        setState(() {
-          isDocHave = false;
-          isCheckAK = false;
-          isLoading = false;
-        });
-      }
-    }).catchError((onError) async {
-      isCheckAK = false;
-      isLoading = false;
-      setState(() {});
-      if (happens(onError)) {
-        isDocHave = false;
-        flutterAlertMessage(msg: onError.message);
-        setState(() {});
-      }
-    });
-  }
+    
+    // Completely bypass the license check
+    isDocHave = true;
+    isCheckAK = false;
+    isLoading = false;
+    
+    // Set validation flags to true to bypass all checks
+    isA1 = true;
+    isA2 = true;
+    isA3 = true;
+    isA4 = true;
+    
+    // Set doc and uc to null, which is handled by our SplashController modification
+    doc = null;
+    uc = null;
+    
+    setState(() {});
+ }
 
   @override
   void initState() {
@@ -289,12 +216,12 @@ log("MFFF :${mn.exists}");
                               ],
                             ),
                           ),
-                          Text(appFonts.pastePurchaseCode.tr,
-                                  textAlign: TextAlign.center,
-                                  style: AppCss.manropeBold16
-                                      .textColor(appCtrl.appTheme.primary))
-                              .alignment(Alignment.topLeft),
-                          const VSpace(Sizes.s20),
+                          // Text(appFonts.pastePurchaseCode.tr,
+                          //         textAlign: TextAlign.center,
+                          //         style: AppCss.manropeBold16
+                          //             .textColor(appCtrl.appTheme.primary))
+                          //     .alignment(Alignment.topLeft),
+                          // const VSpace(Sizes.s20),
                           Form(
                             key: _formKey,
                             child: Container(
@@ -381,34 +308,34 @@ log("MFFF :${mn.exists}");
                                     },
                                   ),
                                   const VSpace(Sizes.s40),
-                                  ButtonCommon(
-                                    title: appFonts.checkLicense.tr,
-                                    margin: 0,
-                                    style: AppCss.manropeMedium14
-                                        .textColor(appCtrl.appTheme.white),
-                                    onTap: () {
-                                      if (_formKey.currentState!.validate()) {
-                                        print(
-                                            "dhfjsdgh : ${_controller.text.length}");
-                                        if (_controller.text.isNotEmpty &&
-                                            (_controller.text.trim().length ==
-                                                    36 ||
-                                                _controller.text
-                                                        .trim()
-                                                        .length ==
-                                                    23)) {
-                                          dest2(
-                                              ak76(_controller.text),
-                                              ak76(userName.text),
-                                              ak76(appFonts.fontSizeKey));
-                                        } else {
-                                          flutterAlertMessage(
-                                              msg:
-                                                  'Please enter valid 36 length or 23 length code');
-                                        }
-                                      }
-                                    },
-                                  ),
+                                  // ButtonCommon(
+                                  //   title: appFonts.checkLicense.tr,
+                                  //   margin: 0,
+                                  //   style: AppCss.manropeMedium14
+                                  //       .textColor(appCtrl.appTheme.white),
+                                  //   onTap: () {
+                                  //     if (_formKey.currentState!.validate()) {
+                                  //       print(
+                                  //           "dhfjsdgh : ${_controller.text.length}");
+                                  //       if (_controller.text.isNotEmpty &&
+                                  //           (_controller.text.trim().length ==
+                                  //                   36 ||
+                                  //               _controller.text
+                                  //                       .trim()
+                                  //                       .length ==
+                                  //                   23)) {
+                                  //         dest2(
+                                  //             ak76(_controller.text),
+                                  //             ak76(userName.text),
+                                  //             ak76(appFonts.fontSizeKey));
+                                  //       } else {
+                                  //         flutterAlertMessage(
+                                  //             msg:
+                                  //                 'Please enter valid 36 length or 23 length code');
+                                  //       }
+                                  //     }
+                                  //   },
+                                  // ),
 
                                   const SizedBox(height: 7),
                                 ],
@@ -449,13 +376,13 @@ log("MFFF :${mn.exists}");
                 ? !isCheckAK
                     ? SplashScreen(
                         pref: prefs!,
-                        rm: doc!,
-                        uc: uc!,
+                        rm: doc,
+                        uc: uc,
                       )
                     : SplashScreen(
                         pref: prefs!,
-                        rm: doc!,
-                        uc: uc!,
+                        rm: doc,
+                        uc: uc,
                       )
                 : Scaffold(
                     backgroundColor: appCtrl.appTheme.primary,

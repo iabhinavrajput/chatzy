@@ -4,7 +4,7 @@ import '../../../config.dart';
 
 class SplashScreen extends StatelessWidget {
   final SharedPreferences? pref;
-  final DocumentSnapshot<Map<String, dynamic>> rm, uc;
+  final DocumentSnapshot<Map<String, dynamic>>? rm, uc;
   final splashCtrl = Get.put(SplashController());
 
   SplashScreen({super.key, this.pref, required this.rm, required this.uc});

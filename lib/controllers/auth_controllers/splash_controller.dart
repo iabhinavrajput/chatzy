@@ -57,15 +57,21 @@ class SplashController extends GetxController {
     appCtrl.update();
     Get.forceAppUpdate();
     dynamic lan;
-    await FirebaseFirestore.instance
-        .collection(collectionName.languages)
-        .doc(collectionName.defaultLanguage)
-        .get()
-        .then((value) {
-      if (value.exists) {
-        lan = value.data()!["language"];
-      }
-    });
+    try {
+      await FirebaseFirestore.instance
+          .collection(collectionName.languages)
+          .doc(collectionName.defaultLanguage)
+          .get()
+          .then((value) {
+        if (value.exists) {
+          lan = value.data()!["language"];
+        }
+      });
+    } catch (e) {
+      debugPrint("Error fetching language data: $e");
+      // Continue with default language if Firebase is unavailable
+      lan = {"language": {"code": "en_US"}};
+    }
     update();
     bool isBiometric = appCtrl.storage.read(session.isBiometric) ?? false;
     appCtrl.isBiometric = isBiometric;
@@ -183,10 +189,15 @@ class SplashController extends GetxController {
       update();
     });
 
-    String lanCode = lan["code"].toString().split("_")[0];
-    String countryCode = lan["code"].toString().split("_")[1];
-
-    Locale? locale = Locale(lanCode, countryCode);
+    String lanCode = 'en'; // Default language code
+    try {
+      lanCode = lan["code"].toString().split("_")[0];
+      String countryCode = lan["code"].toString().split("_")[1];
+      Locale? locale = Locale(lanCode, countryCode);
+       Get.updateLocale(locale);
+    } catch (e) {
+      log("Error processing language code: $e");
+    }
 
     //language
     var language = await appCtrl.storage.read(session.locale) ?? lanCode;
@@ -206,36 +217,60 @@ class SplashController extends GetxController {
     ThemeService().switchTheme(isThemeSave);
     appCtrl.isTheme = isThemeSave;
 
-    final agoraToken = await FirebaseFirestore.instance
-        .collection(collectionName.config)
-        .doc(collectionName.agoraToken)
-        .get();
-    await appCtrl.storage.write(session.agoraToken, agoraToken.data());
+    try {
+      final agoraToken = await FirebaseFirestore.instance
+          .collection(collectionName.config)
+          .doc(collectionName.agoraToken)
+          .get();
+      await appCtrl.storage.write(session.agoraToken, agoraToken.data());
+    } catch (e) {
+      debugPrint("Error fetching agora token in onReady: $e");
+      // Continue without agora token if Firebase is unavailable
+    }
 
-    firebaseCtrl.statusDeleteAfter24Hours();
-    firebaseCtrl.deleteForAllUsers();
+    try {
+      firebaseCtrl.statusDeleteAfter24Hours();
+      firebaseCtrl.deleteForAllUsers();
+    } catch (e) {
+      debugPrint("Error in firebaseCtrl methods: $e");
+      // Continue if these methods fail
+    }
     // TODO: implement onReady
     super.onReady();
   }
 
   getAdminPermission() async {
     final usageControls = rmk;
-    debugPrint("dfddddddd${usageControls!.data()}");
-    appCtrl.usageControlsVal =
-        UsageControlModel.fromJson(usageControls!.data()!);
-
-    appCtrl.update();
-    appCtrl.storage.write(session.usageControls, usageControls.data());
+    if (usageControls != null && usageControls.data() != null) {
+      debugPrint("dfddddddd${usageControls.data()}");
+      appCtrl.usageControlsVal =
+          UsageControlModel.fromJson(usageControls.data()!);
+      appCtrl.storage.write(session.usageControls, usageControls.data());
+    } else {
+      // Use default values when usageControls is null
+      appCtrl.usageControlsVal = UsageControlModel.fromJson({});
+    }
 
     final userAppSettings = uck;
-    log("admin 4: ${userAppSettings!.data()}");
-    appCtrl.userAppSettingsVal =
-        UserAppSettingModel.fromJson(userAppSettings.data()!);
-    final agoraToken = await FirebaseFirestore.instance
-        .collection(collectionName.config)
-        .doc(collectionName.agoraToken)
-        .get();
-    await appCtrl.storage.write(session.agoraToken, agoraToken.data());
+    if (userAppSettings != null && userAppSettings.data() != null) {
+      log("admin 4: ${userAppSettings.data()}");
+      appCtrl.userAppSettingsVal =
+          UserAppSettingModel.fromJson(userAppSettings.data()!);
+    } else {
+      // Use default values when userAppSettings is null
+      appCtrl.userAppSettingsVal = UserAppSettingModel.fromJson({});
+    }
+    
+    try {
+      final agoraToken = await FirebaseFirestore.instance
+          .collection(collectionName.config)
+          .doc(collectionName.agoraToken)
+          .get();
+      await appCtrl.storage.write(session.agoraToken, agoraToken.data());
+    } catch (e) {
+      debugPrint("Error fetching agora token: $e");
+      // Continue without agora token if Firebase is unavailable
+    }
 
     update();
     appCtrl.update();
@@ -243,23 +278,28 @@ class SplashController extends GetxController {
   }
 
   fetchDataFromRemoteConfig() async {
-    final remoteConfig = FirebaseRemoteConfig.instance;
-    // Configure settings for remote config fetch
-    await remoteConfig.setConfigSettings(RemoteConfigSettings(
-        fetchTimeout: const Duration(minutes: 1),
-        minimumFetchInterval: const Duration(minutes: 5)));
+    try {
+      final remoteConfig = FirebaseRemoteConfig.instance;
+      // Configure settings for remote config fetch
+      await remoteConfig.setConfigSettings(RemoteConfigSettings(
+          fetchTimeout: const Duration(minutes: 1),
+          minimumFetchInterval: const Duration(minutes: 5)));
 
-    update();
-    // Fetch and activate remote config data
-    await remoteConfig.fetchAndActivate();
-    String defaultRegulationsHelpURL =
-    remoteConfig.getString('notification_url');
-    appCtrl.notificationUrl = defaultRegulationsHelpURL;
+      update();
+      // Fetch and activate remote config data
+      await remoteConfig.fetchAndActivate();
+      String defaultRegulationsHelpURL =
+      remoteConfig.getString('notification_url');
+      appCtrl.notificationUrl = defaultRegulationsHelpURL;
 
-    dynamic mapValues =
-    json.decode(remoteConfig.getValue("firebase_credentials").asString());
-    appCtrl.firebaseCred = mapValues;
-    log("appCtrl.firebaseCred :${appCtrl.firebaseCred}");
-    appCtrl.update();
+      dynamic mapValues =
+      json.decode(remoteConfig.getValue("firebase_credentials").asString());
+      appCtrl.firebaseCred = mapValues;
+      log("appCtrl.firebaseCred :${appCtrl.firebaseCred}");
+      appCtrl.update();
+    } catch (e) {
+      debugPrint("Error fetching remote config: $e");
+      // Continue with default values if Firebase Remote Config is unavailable
+    }
   }
 }
